@@ -1,6 +1,6 @@
 # 更新日志
 
-## [未发布]
+## [4.3.5] - 2026/12/09
 
 - 包目录由 `IdeauraAdapter` 更名为 `AllonsAdapter`，与仓库名去 `ErisPulse-` 前缀一致。entry-point 平台注册名 `ideaura` 不变，模块路径改为 `AllonsAdapter:IdeauraAdapter`；适配器类名 `IdeauraAdapter`、配置节 `[IdeauraAdapter.*]` 与事件/动作行为均不变。
 - 旧包名 `IdeauraAdapter` 保留为兼容垫片，作为独立顶层包继续随 wheel 打包：`from IdeauraAdapter import IdeauraAdapter`、`from IdeauraAdapter.Core import ...` 等旧导入路径仍可用，且与新包指向同一对象；导入旧包时发出 `DeprecationWarning`，下个大版本移除。
