@@ -7,8 +7,13 @@ from ErisPulse.Core.Bases import BaseConverter
 
 
 class IdeauraConverter(BaseConverter):
-    def __init__(self):
+    def __init__(self, strict_detail_type: bool = False):
+        """
+        :param strict_detail_type: True 时 topic 消息 detail_type=channel；
+                                   False 时保持 group。构造后固定，不随配置热更新。
+        """
         super().__init__(platform="ideaura")
+        self.strict_detail_type = strict_detail_type
         self._setup_event_mapping()
 
     def _setup_event_mapping(self):
@@ -146,6 +151,8 @@ class IdeauraConverter(BaseConverter):
                 # topic 消息 channel_id 与 group_id 同为 topic_id；chatroom 不产生该字段
                 if topic_id:
                     base_event["channel_id"] = str(topic_id)
+                if self.strict_detail_type:
+                    base_event["detail_type"] = "channel"
 
         message_segments = []
         alt_parts = []

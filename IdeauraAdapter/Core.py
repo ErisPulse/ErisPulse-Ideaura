@@ -171,6 +171,14 @@ class IdeauraConfig(BaseConfig):
             "ui": {"widget": "number", "group": "advanced", "order": 4},
         },
     )
+    strict_detail_type: bool = field(
+        default=False,
+        metadata={
+            "description": "开启后频道类事件 detail_type 使用 channel（需重启生效），默认关闭保持 group 兼容",
+            "required": False,
+            "ui": {"widget": "switch", "group": "advanced", "order": 5},
+        },
+    )
 
 
 @dataclass
@@ -636,7 +644,8 @@ class IdeauraAdapter(BaseAdapter):
 
     def _setup_converter(self):
         from .Converter import IdeauraConverter
-        converter = IdeauraConverter()
+        # converter 仅在构造时读取一次 strict_detail_type，修改后需重启生效
+        converter = IdeauraConverter(strict_detail_type=self.cfg.strict_detail_type)
         return converter.convert
 
     def _get_state(self, name: str) -> dict:
