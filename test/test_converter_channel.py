@@ -4,7 +4,7 @@ topic 话题消息：group_id 与 channel_id 同为 topic_id；
 chatroom 消息保持 group_id="chatroom"，不产生 channel_id。
 """
 
-from IdeauraAdapter.Converter import IdeauraConverter
+from AllonsAdapter.Converter import IdeauraConverter
 
 
 def _convert(data):

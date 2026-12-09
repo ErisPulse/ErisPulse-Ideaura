@@ -20,7 +20,9 @@
 ---
 
 ## 简介
-IdeauraAdapter 是基于 [ErisPulse](https://github.com/ErisPulse/ErisPulse/) 架构的花枫咖啡馆（RockyChat）协议适配器，整合了所有平台功能模块，提供统一的事件处理和消息操作接口。
+AllonsAdapter（原 IdeauraAdapter）是基于 [ErisPulse](https://github.com/ErisPulse/ErisPulse/) 架构的花枫咖啡馆（RockyChat）协议适配器，整合了所有平台功能模块，提供统一的事件处理和消息操作接口。
+
+Python 包名为 `AllonsAdapter`；旧包名 `IdeauraAdapter` 保留为兼容垫片一个过渡版本（旧导入路径仍可用，导入时提示 DeprecationWarning，下个大版本移除）。适配器类名、平台注册名 `ideaura` 与配置节 `[IdeauraAdapter.*]` 保持不变。
 
 ## 使用示例
 

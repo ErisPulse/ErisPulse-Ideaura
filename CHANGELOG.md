@@ -1,5 +1,11 @@
 # 更新日志
 
+## [未发布]
+
+- 包目录由 `IdeauraAdapter` 更名为 `AllonsAdapter`，与仓库名去 `ErisPulse-` 前缀一致。entry-point 平台注册名 `ideaura` 不变，模块路径改为 `AllonsAdapter:IdeauraAdapter`；适配器类名 `IdeauraAdapter`、配置节 `[IdeauraAdapter.*]` 与事件/动作行为均不变。
+- 旧包名 `IdeauraAdapter` 保留为兼容垫片，作为独立顶层包继续随 wheel 打包：`from IdeauraAdapter import IdeauraAdapter`、`from IdeauraAdapter.Core import ...` 等旧导入路径仍可用，且与新包指向同一对象；导入旧包时发出 `DeprecationWarning`，下个大版本移除。
+- 迁移指引：`from IdeauraAdapter import IdeauraAdapter` → `from AllonsAdapter import IdeauraAdapter`；`IdeauraAdapter.Core` / `IdeauraAdapter.Converter` → `AllonsAdapter.Core` / `AllonsAdapter.Converter`。
+
 ## [4.3.4] - 2026/12/09
 
 - 新增全局配置开关 `strict_detail_type`（默认 `false`，纯文本描述）。开启后 topic 话题消息事件 `detail_type` 由 `group` 改为 `channel`；`group_id`、`channel_id` 字段取值不变，chatroom 与私聊不受影响。开关在适配器构造转换器时读取一次，修改后需重启生效。默认关闭保持旧行为，旧下游零影响。

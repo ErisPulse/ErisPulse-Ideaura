@@ -4,7 +4,7 @@
 group_id/channel_id 字段取值不变；chatroom 与私聊不受影响。
 """
 
-from IdeauraAdapter.Converter import IdeauraConverter
+from AllonsAdapter.Converter import IdeauraConverter
 
 
 def _convert(data, strict=None):
@@ -73,6 +73,6 @@ def test_strict_true_private_unaffected():
 
 
 def test_config_field_default_false():
-    from IdeauraAdapter.Core import IdeauraConfig
+    from AllonsAdapter.Core import IdeauraConfig
 
     assert IdeauraConfig().strict_detail_type is False

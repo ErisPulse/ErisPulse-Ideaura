@@ -1,6 +1,6 @@
 # 花枫咖啡馆（RockyChat）平台特性文档
 
-IdeauraAdapter 是基于花枫咖啡馆（RockyChat）平台 API 构建的适配器，整合了所有平台功能模块，提供统一的事件处理和消息操作接口。
+AllonsAdapter（原 IdeauraAdapter）是基于花枫咖啡馆（RockyChat）平台 API 构建的适配器，整合了所有平台功能模块，提供统一的事件处理和消息操作接口。
 
 ---
 
@@ -15,6 +15,7 @@ IdeauraAdapter 是基于花枫咖啡馆（RockyChat）平台 API 构建的适配
 
 - 平台简介：花枫咖啡馆（RockyChat）是一个即时通讯平台
 - 适配器名称：IdeauraAdapter
+- Python 包名：`AllonsAdapter`（旧包名 `IdeauraAdapter` 保留过渡垫片，导入时提示 DeprecationWarning，下个大版本移除；配置节 `[IdeauraAdapter.*]` 不变）
 - 多账户支持：支持通过 Bot Token 配置多个账户
 - 链式修饰支持：支持 `.At()`、`.AtAll()`、`.Reply()`、`.Command()` 等链式修饰方法
 - OneBot12兼容：支持发送 OneBot12 格式消息
