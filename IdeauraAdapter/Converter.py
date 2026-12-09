@@ -143,6 +143,9 @@ class IdeauraConverter(BaseConverter):
                 base_event["group_id"] = "chatroom"
             else:
                 base_event["group_id"] = str(topic_id) if topic_id else "chatroom"
+                # topic 消息 channel_id 与 group_id 同为 topic_id；chatroom 不产生该字段
+                if topic_id:
+                    base_event["channel_id"] = str(topic_id)
 
         message_segments = []
         alt_parts = []
