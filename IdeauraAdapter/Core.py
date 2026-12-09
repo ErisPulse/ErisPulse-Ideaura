@@ -25,7 +25,7 @@ try:
 except ImportError:  # pragma: no cover
     spawn_background = None
 
-__version__ = "4.3.2"
+__version__ = "4.3.3"
 
 # api-action-spec.md §3 标准动作名：不得作为 HTTP 路径透传给平台
 _STANDARD_ACTION_NAMES = frozenset({
