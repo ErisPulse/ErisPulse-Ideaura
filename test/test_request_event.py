@@ -1,6 +1,6 @@
 """request 事件标准 request_id 字段测试（顶层 request_id 与 ideaura_request_id 同值）"""
 
-from IdeauraAdapter.Converter import IdeauraConverter
+from AllonsAdapter.Converter import IdeauraConverter
 
 
 def test_friend_request_has_standard_request_id():
