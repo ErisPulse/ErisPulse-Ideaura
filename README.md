@@ -122,7 +122,7 @@ await ideaura.Send.To("group", "chatroom").Reply("1001").At("456").Text("回复�
 ```toml
 [IdeauraAdapter.accounts.default]
 token = ""             # 机器人 API Token (bot-token-...)
-enabled = false       # 是否启用（填写完 token 后改为 true）
+enabled = true        # 是否启用（默认 true）
 ```
 
 > 适配器使用 **Bot Token** 进行认证。
