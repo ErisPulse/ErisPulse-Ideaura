@@ -4,11 +4,10 @@ import asyncio
 import logging
 import types
 
-import pytest
-
 import AllonsAdapter.Core as core
-from AllonsAdapter.Core import IdeauraAdapter
+import pytest
 from AllonsAdapter.Converter import IdeauraConverter
+from AllonsAdapter.Core import IdeauraAdapter
 from ErisPulse.Core.Bases.websocket import WSMessage
 
 
@@ -76,7 +75,7 @@ async def test_start_account_timeout_logs_failure(monkeypatch, caplog):
     adapter = make_adapter()
 
     async def fake_get(url, **kwargs):
-        raise asyncio.TimeoutError()
+        raise TimeoutError()
 
     monkeypatch.setattr(core, "client", types.SimpleNamespace(get=fake_get))
 
