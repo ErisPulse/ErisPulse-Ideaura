@@ -243,8 +243,6 @@ class IdeauraEventMixin:
 
 class IdeauraAdapter(BaseAdapter):
 
-    min_sdk_version = "2.7.1"
-
     AccountConfigClass = IdeauraAccountConfig
     ConfigClass = IdeauraConfig
 
