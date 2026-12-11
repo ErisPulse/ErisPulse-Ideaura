@@ -1,5 +1,9 @@
 # 更新日志
 
+## [4.3.6] - 2026/12/11
+
+- 异常路径不再静默吞掉：WS 断线/启动超时/坏 connack/非法 JSON 帧、关闭清理与时间戳解析失败均按级别留痕（可重试 debug、失败 warning/error 带账户上下文），行为与失败响应不变。
+
 ## [4.3.5] - 2026/12/09
 
 - 包目录由 `IdeauraAdapter` 更名为 `AllonsAdapter`，与仓库名去 `ErisPulse-` 前缀一致。entry-point 平台注册名 `ideaura` 不变，模块路径改为 `AllonsAdapter:IdeauraAdapter`；适配器类名 `IdeauraAdapter`、配置节 `[IdeauraAdapter.*]` 与事件/动作行为均不变。
