@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Dict, Optional
 
+from ErisPulse.Core import logger as _core_logger
 from ErisPulse.Core.Bases import BaseConverter
 
 
@@ -13,6 +14,7 @@ class IdeauraConverter(BaseConverter):
                                    False 时保持 group。构造后固定，不随配置热更新。
         """
         super().__init__(platform="ideaura")
+        self.logger = _core_logger.get_child("IdeauraConverter", relative=False)
         self.strict_detail_type = strict_detail_type
         self._setup_event_mapping()
 
@@ -74,6 +76,11 @@ class IdeauraConverter(BaseConverter):
         return None
 
     def _parse_time(self, ts) -> float:
+        """解析事件时间戳为 Unix 秒。
+
+        :param ts: 毫秒/秒数值或 ISO8601 字符串；None 或解析失败回退当前时间
+        :return: Unix 时间戳（秒，float）
+        """
         if ts is None:
             return time.time()
         if isinstance(ts, (int, float)):
@@ -85,8 +92,9 @@ class IdeauraConverter(BaseConverter):
                     cleaned += ":00"
                 dt = datetime.fromisoformat(cleaned)
                 return dt.timestamp()
-            except Exception:
-                pass
+            except Exception as e:
+                # 无法解析的时间戳软降级为当前时间
+                self.logger.debug(f"时间戳解析失败，回退当前时间 (ts={ts!r}): {e}")
         return time.time()
 
     def _resolve_user_id(self, data: Dict, self_user_id: str = None) -> str:

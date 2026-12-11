@@ -25,7 +25,7 @@ try:
 except ImportError:  # pragma: no cover
     spawn_background = None
 
-__version__ = "4.3.5"
+__version__ = "4.3.6"
 
 # api-action-spec.md §3 标准动作名：不得作为 HTTP 路径透传给平台
 _STANDARD_ACTION_NAMES = frozenset({
@@ -596,8 +596,9 @@ class IdeauraAdapter(BaseAdapter):
                     "（BaseConverter / spawn_background 等特性），"
                     "部分功能可能不可用，建议升级框架"
                 )
-        except Exception:
-            pass
+        except Exception as e:
+            # 版本比较失败不阻断加载，仅放弃过低版本提示
+            self._get_logger().debug(f"框架版本比较失败，跳过版本提示: {e}")
 
     def _get_config_key(self) -> str:
         return "IdeauraAdapter"
@@ -799,7 +800,8 @@ class IdeauraAdapter(BaseAdapter):
 
                 await self.emit_meta("heartbeat", state.get("user_id", ""))
         except asyncio.CancelledError:
-            pass
+            # shutdown/重连取消心跳任务属正常停止路径
+            self.logger.debug(f"账户 {name} 心跳任务已取消")
         except Exception as e:
             self.logger.debug(f"账户 {name} 心跳停止: {e}")
 
@@ -819,7 +821,8 @@ class IdeauraAdapter(BaseAdapter):
                 elif msg.type in (WSMessage.CLOSE, WSMessage.ERROR):
                     break
         except asyncio.CancelledError:
-            pass
+            # shutdown/重连取消接收任务属正常停止路径
+            self.logger.debug(f"账户 {name} 接收任务已取消")
         except Exception as e:
             self.logger.error(f"账户 {name} 接收循环错误: {e}")
 
@@ -859,8 +862,9 @@ class IdeauraAdapter(BaseAdapter):
             state = self._runtime_state[name]
             try:
                 await self.emit_meta("disconnect", state.get("user_id", ""))
-            except Exception:
-                pass
+            except Exception as e:
+                # best-effort：disconnect 元事件发射失败不阻断后续资源清理
+                self.logger.debug(f"账户 {name} 关闭时发射 disconnect 元事件失败: {e}")
 
             if state.get("heartbeat_task") and not state["heartbeat_task"].done():
                 state["heartbeat_task"].cancel()
@@ -869,13 +873,15 @@ class IdeauraAdapter(BaseAdapter):
             if state.get("ws_session") and not state["ws_session"].closed:
                 try:
                     await state["ws_session"].close()
-                except Exception:
-                    pass
+                except Exception as e:
+                    # best-effort：连接可能已被对端关闭，close 失败不阻断清理
+                    self.logger.debug(f"账户 {name} 关闭 WS 会话失败: {e}")
 
         try:
             unregister_platform_event_methods("ideaura")
-        except Exception:
-            pass
+        except Exception as e:
+            # best-effort：旧框架无注销 API 或已注销时跳过
+            self.logger.debug(f"注销 ideaura 平台事件扩展方法失败: {e}")
 
         self.logger.info("IdeauraAdapter 已关闭")
 
