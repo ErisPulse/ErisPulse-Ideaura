@@ -1,6 +1,6 @@
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Dict, Optional
 
 from ErisPulse.Core import logger as _core_logger

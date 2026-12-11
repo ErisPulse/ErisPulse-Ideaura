@@ -5,11 +5,11 @@ import io
 import json
 import os
 import re
-from typing import Dict, List, Optional, Any
+from typing import Dict, Optional
 from dataclasses import dataclass, field
 from urllib.parse import unquote
 
-from ErisPulse.Core import client, router
+from ErisPulse.Core import client
 from ErisPulse.Core.Bases.adapter import BaseAdapter
 from ErisPulse.Core.Bases.websocket import WSMessage
 from ErisPulse.Core.Bases import (
@@ -818,7 +818,6 @@ class IdeauraAdapter(BaseAdapter):
             self.logger.debug(f"账户 {name} 心跳停止: {e}")
 
     async def _receive_loop(self, name: str, ws):
-        state = self._get_state(name)
         try:
             while True:
                 msg = await ws.receive()
