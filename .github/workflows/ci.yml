@@ -8,7 +8,7 @@ on:
 
 jobs:
   ci:
-    uses: ErisPulse/.github/.github/workflows/adapter-ci.yml@main
+    uses: ErisPulse/.github/.github/workflows/adapter-ci.yml@feat/min-sdk-lint
     with:
       package: ErisPulse-Ideaura
       test-path: test
