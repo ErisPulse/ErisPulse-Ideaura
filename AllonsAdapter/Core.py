@@ -246,6 +246,18 @@ class IdeauraAdapter(BaseAdapter):
     AccountConfigClass = IdeauraAccountConfig
     ConfigClass = IdeauraConfig
 
+    # ==================== 行为参数（集中定义） ====================
+    # WS 握手（connack/suback）等待超时（秒）：_connect_websocket
+    WS_HANDSHAKE_TIMEOUT = 30
+    # multipart POST 超时（秒）：_http_upload_and_send
+    HTTP_POST_TIMEOUT = 300
+    # 文件上传 POST 超时（秒）：_upload_file
+    HTTP_UPLOAD_TIMEOUT = 600
+    # 文件下载 GET 超时（秒）：_download_file
+    HTTP_DOWNLOAD_TIMEOUT = 300
+    # 下载/本地文件读取默认大小上限（字节）：_download_file / _read_local_file
+    FILE_MAX_SIZE = 10 * 1024 * 1024
+
     class Send(BaseAdapter.Send):
 
         def __init__(self, adapter, target_type=None, target_id=None, account_id=None):
@@ -750,7 +762,7 @@ class IdeauraAdapter(BaseAdapter):
 
                 await ws.send_json({"type": "connect", "token": internal_token})
 
-                msg = await asyncio.wait_for(ws.receive(), timeout=30)
+                msg = await asyncio.wait_for(ws.receive(), timeout=self.WS_HANDSHAKE_TIMEOUT)
                 if msg.type != WSMessage.TEXT:
                     raise ValueError(f"Unexpected WS message type: {msg.type}")
 
@@ -763,7 +775,7 @@ class IdeauraAdapter(BaseAdapter):
                     "topics": [state.get("inbox_topic")],
                 })
 
-                sub_msg = await asyncio.wait_for(ws.receive(), timeout=30)
+                sub_msg = await asyncio.wait_for(ws.receive(), timeout=self.WS_HANDSHAKE_TIMEOUT)
                 if sub_msg.type == WSMessage.TEXT:
                     suback = json.loads(sub_msg.data)
                     self.logger.debug(f"账户 {name} subscribe 响应: {suback}")
@@ -991,7 +1003,7 @@ class IdeauraAdapter(BaseAdapter):
         self.logger.debug(f"账户 {account_name} POST (multipart+file) {endpoint} file={filename}")
 
         try:
-            resp = await client.post(url, data=form, headers=headers, timeout=300)
+            resp = await client.post(url, data=form, headers=headers, timeout=self.HTTP_POST_TIMEOUT)
             raw = await self._parse_response(resp)
             return self._standardize_response(raw, account_name)
         except Exception as e:
@@ -1072,7 +1084,7 @@ class IdeauraAdapter(BaseAdapter):
         data.add_field("file", io.BytesIO(file_bytes), filename=filename, content_type=content_type)
 
         try:
-            resp = await client.post(url, data=data, headers=headers, timeout=600)
+            resp = await client.post(url, data=data, headers=headers, timeout=self.HTTP_UPLOAD_TIMEOUT)
             if resp.status == 413:
                 self.logger.error("文件过大，无法上传")
                 return None
@@ -1099,7 +1111,7 @@ class IdeauraAdapter(BaseAdapter):
             self.logger.error(f"文件上传失败: {e}")
             return None
 
-    async def _download_file(self, url: str, max_size: int = 10 * 1024 * 1024) -> tuple:
+    async def _download_file(self, url: str, max_size: int = FILE_MAX_SIZE) -> tuple:
         """下载 URL 文件为 (bytes, 文件名, 失败原因)，成功时失败原因为 None"""
         try:
             from urllib.parse import urlparse, unquote
@@ -1107,7 +1119,7 @@ class IdeauraAdapter(BaseAdapter):
             filename = unquote(parsed.path.split("/")[-1]) or "downloaded_file"
             max_mb = max_size / 1024 / 1024
 
-            resp = await client.get(url, timeout=300)
+            resp = await client.get(url, timeout=self.HTTP_DOWNLOAD_TIMEOUT)
             content_length = resp.headers.get("Content-Length")
             if content_length and int(content_length) > max_size:
                 size_mb = int(content_length) / 1024 / 1024
@@ -1131,7 +1143,7 @@ class IdeauraAdapter(BaseAdapter):
             self.logger.error(f"下载失败: {e}")
             return None, None, f"下载失败: {e}"
 
-    def _read_local_file(self, file_path: str, max_size: int = 10 * 1024 * 1024) -> tuple:
+    def _read_local_file(self, file_path: str, max_size: int = FILE_MAX_SIZE) -> tuple:
         """读取本地文件为 (bytes, 文件名, 失败原因)，成功时失败原因为 None"""
         try:
             if not os.path.exists(file_path) or not os.path.isfile(file_path):
